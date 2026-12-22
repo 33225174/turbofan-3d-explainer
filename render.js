@@ -41,7 +41,7 @@ function detectNvenc() {
       '-hide_banner',
       '-loglevel', 'error',
       '-f', 'lavfi',
-      '-i', 'color=c=black:s=128x128:d=0.1',
+      '-i', 'color=c=black:s=256x256:d=0.1',
       '-c:v', 'h264_nvenc',
       '-f', 'null',
       '-',
@@ -101,12 +101,15 @@ async function main() {
   try {
     browser = await chromium.launch({
       headless: true,
+      channel: 'chromium',
+      env: { ...process.env, LD_LIBRARY_PATH: `/usr/lib64-nvidia:${process.env.LD_LIBRARY_PATH || ''}` },
       args: [
+        '--headless=new',
         '--use-gl=angle',
-        '--use-angle=egl',
+        '--use-angle=gl-egl',
         '--enable-webgl',
+        '--enable-gpu',
         '--ignore-gpu-blocklist',
-        '--enable-unsafe-swiftshader',
         '--no-sandbox',
         '--disable-dev-shm-usage',
         `--window-size=${WIDTH},${HEIGHT}`,

@@ -63,3 +63,11 @@ echo "[setup] Checking NVIDIA L4 GPU & FFmpeg NVENC..."
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader || true
 ffmpeg -hide_banner -encoders 2>/dev/null | grep -E "h264_nvenc|libx264" || true
 echo "[setup] Colab L4 environment ready!"
+
+# Register NVIDIA EGL ICD so headless Chromium uses the GPU (not SwiftShader)
+if [ -e /usr/lib64-nvidia/libEGL_nvidia.so.0 ]; then
+  mkdir -p /usr/share/glvnd/egl_vendor.d
+  echo '{"file_format_version":"1.0.0","ICD":{"library_path":"/usr/lib64-nvidia/libEGL_nvidia.so.0"}}' > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
+  echo /usr/lib64-nvidia > /etc/ld.so.conf.d/zz-nvidia.conf
+  ldconfig 2>/dev/null || true
+fi
