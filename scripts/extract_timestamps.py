@@ -102,6 +102,16 @@ def find_anchor_time(words: list[dict], phrases: list[str], search_from_idx: int
     return None, search_from_idx
 
 
+def decode_audio_ffmpeg(audio_path: Path, sample_rate: int = 16000):
+    import numpy as np
+    cmd = [
+        "ffmpeg", "-v", "error", "-i", str(audio_path),
+        "-f", "f32le", "-ac", "1", "-ar", str(sample_rate), "-"
+    ]
+    res = subprocess.run(cmd, capture_output=True, check=True)
+    return np.frombuffer(res.stdout, dtype=np.float32)
+
+
 def extract_with_whisper(audio_path: Path, initial_prompt: str) -> list[dict]:
     from faster_whisper import WhisperModel
     import torch
@@ -112,9 +122,10 @@ def extract_with_whisper(audio_path: Path, initial_prompt: str) -> list[dict]:
     model_size = os.environ.get("WHISPER_MODEL", "large-v3")
     print(f"[extract_timestamps] Loading faster-whisper '{model_size}' on {device} ({compute_type})...")
 
+    audio_np = decode_audio_ffmpeg(audio_path, sample_rate=16000)
     model = WhisperModel(model_size, device=device, compute_type=compute_type)
     segments, info = model.transcribe(
-        str(audio_path),
+        audio_np,
         language="zh",
         word_timestamps=True,
         vad_filter=False,
