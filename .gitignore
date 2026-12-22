@@ -1,0 +1,7 @@
+node_modules/
+dist/
+smoke_*.png
+smoke_test.mp4
+final_3d_explainer.mp4
+.DS_Store
+*.log
